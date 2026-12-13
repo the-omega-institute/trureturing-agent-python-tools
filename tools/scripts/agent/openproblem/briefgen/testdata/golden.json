@@ -73,14 +73,14 @@
     "scratch/briefs/review-sample-tests.md": "b87ed82b35af5a7773c48c9b8d8b616dfbb3aaf47969b9ca71c7d7ecc7d5fc44"
   },
   "rework_brief.py": {
-    "scratch/briefs/rework-sample.md": "c3b5b803fe7d2c6c0d6dbd6a9829be5cd86ea46a7e86721a675da30c4ea42eb0"
+    "scratch/briefs/rework-sample.md": "cde65057b31742944ea64ff165826a44a183f7f3bec08c3c0ed51d1690a3a4cc"
   },
   "stageb_prep.sh": {
     "scratch/briefs/impl-op-w1-sample.stageB.filled.md": "27c3ccfa1d1cd1d2212792f8c4ce321a8bfc1701b79b2c6ac191fbaba2fe596d"
   },
   "stages.sh": {
     "scratch/briefs/mirror-check-sample.md": "bac11b209746d9cc173aea9def35d37735ec8beb0fdf41668385beee172c5129",
-    "scratch/briefs/impl-op-w1-sample.stageB.md": "19fbe81901ab3113ad1c1d2b4b6e79d78b8dd47c46c7ac04368222ac770bc9e4",
+    "scratch/briefs/impl-op-w1-sample.stageB.md": "2904914aac413ed18212776dbd272c8e88c40c99d117777ff2c1a526b8271a89",
     "scratch/briefs/impl-op-w1-sample.stageA.md": "e638cc8f5e3d47fc6d2e69a605450e5a5f4b3543e4e15c5d00020a723e5465f5",
     "scratch/briefs/impl-op-w1-sample.md": "1d5b94f853284493ee8651d08b94a515e4867d9515dc79c4e4d2bd96227801c9"
   },
@@ -101,6 +101,6 @@
     "scratch/briefs/impl-op-w1-sample.stageB.filled.md": "3182a4e6dde874c1f8bdcb7c83e20ec492b09c86e88234803b35b8ae534cf114"
   },
   "rework_brief.py:defaults": {
-    "scratch/briefs/rework-sample.md": "c3b5b803fe7d2c6c0d6dbd6a9829be5cd86ea46a7e86721a675da30c4ea42eb0"
+    "scratch/briefs/rework-sample.md": "cde65057b31742944ea64ff165826a44a183f7f3bec08c3c0ed51d1690a3a4cc"
   }
 }

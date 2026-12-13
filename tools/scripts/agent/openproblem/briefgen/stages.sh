@@ -67,7 +67,7 @@ Round 1 seat layout at `HEAD`: architecture codex-cli, quality codex-cli, tests 
 
 Write no other sentence about review rounds anywhere in the body (no plan or promise about later rounds, no "review standing" line); the tally line and the layout line above are the whole standing section.
 
-After `make pr-open`, run `python3 tools/scripts/agent/openproblem/standing-check.py <PR> --round 1` and report its last line; it must be `STANDING_CHECK findings=0` (edit the body and rerun until it is).
+After `make pr-open`, run `python3 "${{TRURETURING_AGENT_PYTHON_ROOT:-$PWD/build/agent-python-tools}}/tools/scripts/agent/openproblem/standing-check.py" <PR> --round 1` and report its last line; it must be `STANDING_CHECK findings=0` (edit the body and rerun until it is).
 """
         t=t[:i]+blk+t[j:]
 blk=Context().block("compile-cost-block.md").read_text()
