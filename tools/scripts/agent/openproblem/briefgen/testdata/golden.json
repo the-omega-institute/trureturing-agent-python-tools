@@ -89,16 +89,16 @@
   },
   "gen_stage_briefs.py:defaults": {
     "scratch/briefs/mirror-check-sample.md": "bac11b209746d9cc173aea9def35d37735ec8beb0fdf41668385beee172c5129",
-    "scratch/briefs/impl-op-w1-sample.stageB.md": "2099627f9d16755aaad67668bbb687d70a6861decfa1351eea0d0241528bf55f",
+    "scratch/briefs/impl-op-w1-sample.stageB.md": "e2a5e18bf0391b39f4a1eae9b63f4a5e2e38b832fc7937c289c32c8e77514009",
     "scratch/briefs/impl-op-w1-sample.stageA.md": "fa5a60fe14a39df16002bda54212a528aca80996c334e3a5212863febee5d7c1",
     "scratch/briefs/impl-op-w1-sample.md": "9d04d2cb07eb4bd49921f82c00e4f131cbf6e97ee8a450d9c266f379a3e05c0e"
   },
   "fill_mirror_fixes.py:defaults": {
     "scratch/briefs/mirror-check-sample.md": "bac11b209746d9cc173aea9def35d37735ec8beb0fdf41668385beee172c5129",
-    "scratch/briefs/impl-op-w1-sample.stageB.md": "2099627f9d16755aaad67668bbb687d70a6861decfa1351eea0d0241528bf55f",
+    "scratch/briefs/impl-op-w1-sample.stageB.md": "e2a5e18bf0391b39f4a1eae9b63f4a5e2e38b832fc7937c289c32c8e77514009",
     "scratch/briefs/impl-op-w1-sample.stageA.md": "fa5a60fe14a39df16002bda54212a528aca80996c334e3a5212863febee5d7c1",
     "scratch/briefs/impl-op-w1-sample.md": "9d04d2cb07eb4bd49921f82c00e4f131cbf6e97ee8a450d9c266f379a3e05c0e",
-    "scratch/briefs/impl-op-w1-sample.stageB.filled.md": "3182a4e6dde874c1f8bdcb7c83e20ec492b09c86e88234803b35b8ae534cf114"
+    "scratch/briefs/impl-op-w1-sample.stageB.filled.md": "c19220f6f0b2460d801bb006782fbdc217ee314280f1b114d4967d95de9a8df7"
   },
   "rework_brief.py:defaults": {
     "scratch/briefs/rework-sample.md": "cde65057b31742944ea64ff165826a44a183f7f3bec08c3c0ed51d1690a3a4cc"
