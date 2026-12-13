@@ -3,13 +3,14 @@
 from collections import deque
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
 import sys
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(os.environ.get("TRURETURING_AGENT_HOST_ROOT") or Path(__file__).resolve().parents[4]).resolve()
 SCHEMA = "compiled-dependencies-v1"
 
 

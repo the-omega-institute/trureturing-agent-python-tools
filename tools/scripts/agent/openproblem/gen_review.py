@@ -4,7 +4,7 @@ import sys
 import re
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'briefgen'))
-from common import Context, entry, fail
+from common import Context, REPO, entry, fail
 
 def render_review(template, values):
     def replace(match):
@@ -17,7 +17,7 @@ def render_review(template, values):
 def legacy(argv):
     import os
     import subprocess
-    repo = Path(__file__).resolve().parents[4]
+    repo = REPO
     profile = repo / 'Meta/review-briefs'
     if (profile / 'mise.toml').is_file():
         return subprocess.call(
@@ -82,7 +82,7 @@ def main(argv):
         if not last.isdigit() or int(last) < 1:
             fail(13, 'positive round required')
         import os
-        repo = Path(__file__).resolve().parents[4]
+        repo = REPO
         profile = repo / 'Meta/codex-review-round'
         if (profile / 'mise.toml').is_file():
             return subprocess.call(

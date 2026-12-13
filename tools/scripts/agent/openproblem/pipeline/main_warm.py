@@ -14,7 +14,8 @@ import tempfile
 from landing import Landing
 from common import entry, fail, main_lean_lock, main_warm_stamp, sha, uint
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'worktree'))
+from common import REPO
+sys.path.insert(0, str(REPO / 'tools/scripts/worktree'))
 from lean_cache_release_io import PRODUCTION_PREFIX
 
 

@@ -5,7 +5,7 @@ if __name__ == '__main__':
     import subprocess
     import sys
 
-    repository = Path(__file__).resolve().parents[5]
+    from common import REPO as repository
     profile = repository / 'Meta/search-exclusions'
     if sys.argv[1:] != ['--selftest'] and (profile / 'mise.toml').is_file():
         sys.exit(subprocess.call(

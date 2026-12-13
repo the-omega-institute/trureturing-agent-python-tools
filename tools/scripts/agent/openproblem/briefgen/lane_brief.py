@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 from common import fail
 'Portable lane brief. See the openproblem README for inputs.'
-from common import Context, REPO, entry, lane_spec
+from common import Context, TOOLS, entry, lane_spec
 
 def main(argv):
     ctx = Context(argv[1])
     import sys, json, pathlib, re
     sp = pathlib.Path(argv[1])
     spec = lane_spec(argv[2])
-    repo = REPO
-    base = (repo / 'tools/scripts/agent/openproblem/templates/impl-base-brief.md').read_text()
+    base = (TOOLS / 'templates/impl-base-brief.md').read_text()
     goal = (sp / 'briefs/goal-artifact.yaml').read_text().split('\n', 1)[1]
     goal = '\n'.join((l[2:] if l.startswith('  ') else l for l in goal.splitlines()))
     L = spec['lane']

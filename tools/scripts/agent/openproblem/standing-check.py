@@ -28,6 +28,7 @@ Checks, all mechanical:
 Exit 0 clean, 1 findings, 2 bad usage. Findings print one per line as `STANDING <CODE> <detail>`.
 
 """
+import os
 import re
 import subprocess
 import sys
@@ -421,7 +422,8 @@ def append_body(body, head, spec):
     from pathlib import Path
     import json
 
-    profile = Path(__file__).resolve().parents[4] / 'Meta/standing-body'
+    host = Path(os.environ.get('TRURETURING_AGENT_HOST_ROOT') or Path(__file__).resolve().parents[4])
+    profile = host.resolve() / 'Meta/standing-body'
     if (profile / 'mise.toml').is_file():
         rendered = subprocess.run(
             ['mise', '-C', str(profile), 'exec', 'http:trureturing-scribe-standing-body', '--',
