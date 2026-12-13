@@ -1,7 +1,8 @@
 #!/bin/bash
 # Shared input, locking, process-table and state operations. Source from pipeline tools.
 OP_PIPELINE_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
-OP_REPO=$(cd "$OP_PIPELINE_DIR/../../../../.." && pwd -P)
+OP_SCRIPTS=$(cd "$OP_PIPELINE_DIR/../../../../.." && pwd -P)
+OP_REPO=${TRURETURING_AGENT_HOST_ROOT:-$OP_SCRIPTS}
 op_fail() { printf 'PIPELINE_%s %s\n' "$2" "$3" >&2; exit "$1"; }
 op_need() { local c; for c in "$@"; do command -v "$c" >/dev/null 2>&1 || op_fail 12 TOOL_MISSING "$c"; done; }
 op_uint() { case "$2" in ''|*[!0-9]*) op_fail 13 INVALID_INPUT "$1 must be a nonnegative integer";; esac; }
@@ -286,7 +287,7 @@ op_gptpro_ask() (
   local brief=$1 out=$2 rc lock=$OP_STATE/gptpro.lock n=0
   trap 'exit 130' INT
   trap 'exit 143' TERM
-  op_file "$brief"; op_file "$OP_REPO/tools/scripts/agent/nyx/nyx.py"
+  op_file "$brief"; op_file "$OP_SCRIPTS/tools/scripts/agent/nyx/nyx.py"
   mkdir -p "$OP_STATE" || op_fail 16 IO_ERROR OP_STATE
   op_lock "$lock" || op_fail 15 LOCK_TIMEOUT gptpro.lock
   trap 'rmdir "$lock"' EXIT
@@ -301,6 +302,6 @@ op_gptpro_ask() (
       break
     fi
   done
-  python3 "$OP_REPO/tools/scripts/agent/nyx/nyx.py" ask "$brief" "$out"; rc=$?
+  python3 "$OP_SCRIPTS/tools/scripts/agent/nyx/nyx.py" ask "$brief" "$out"; rc=$?
   exit "$rc"
 )

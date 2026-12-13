@@ -6,7 +6,7 @@ if [ "${1:-}" = --selftest ]; then
   python3 "$BRIEF_ENTRY_DIR/selftest.py" "${BASH_SOURCE[0]}"
   exit $?
 fi
-POSTB_REPOSITORY=$(cd "$BRIEF_ENTRY_DIR/../../../../.." && pwd -P)
+POSTB_REPOSITORY=${TRURETURING_AGENT_HOST_ROOT:-$(cd "$BRIEF_ENTRY_DIR/../../../../.." && pwd -P)}
 if [ -f "$POSTB_REPOSITORY/Meta/postb-readiness/mise.toml" ]; then
   export TRURETURING_RESEARCH_REPOSITORY="$POSTB_REPOSITORY"
   exec mise -C "$POSTB_REPOSITORY/Meta/postb-readiness" exec http:trureturing-postb-ready http:trureturing-scribe-codex-review-round -- \

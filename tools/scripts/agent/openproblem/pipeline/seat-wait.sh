@@ -54,7 +54,7 @@ if [ -f "$OP_SCRATCH/preset/$NAME" ]; then
   exit 0
 fi
 op_file "$OP_SCRATCH/briefs/process-safety-block.md"
-op_file "$OP_REPO/tools/scripts/agent/seat/dispatch.sh"
+op_file "$OP_SCRIPTS/tools/scripts/agent/seat/dispatch.sh"
 # Resolve the SDK from PATH without depending on shell startup files.
 if [ -z "${DOTNET_ROOT:-}" ] && command -v dotnet >/dev/null 2>&1; then
   DOTNET_ROOT=$(python3 -c 'import os,shutil;print(os.path.dirname(os.path.realpath(shutil.which("dotnet"))))'); export DOTNET_ROOT

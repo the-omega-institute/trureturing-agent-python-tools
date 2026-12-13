@@ -8,7 +8,7 @@
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
 W="${1:?worktree}"; MOD="${2:?module dotted}"; OUT="${3:?out json (absolute)}"; SP="$(cd "$(dirname "$0")" && pwd)"
-owner="$ROOT"
+owner="${TRURETURING_AGENT_HOST_ROOT:-$ROOT}"
 if [ -f "$W/Meta/deposit-proof-edges/mise.toml" ]; then owner="$W"; fi
 if [ -f "$owner/Meta/deposit-proof-edges/mise.toml" ]; then
   worktree="$(cd "$W" && pwd)" || { echo "EDGES_FAIL no-worktree"; exit 3; }

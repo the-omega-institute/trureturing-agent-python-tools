@@ -6,7 +6,7 @@ if [ "${1:-}" = --selftest ]; then
   python3 "$BRIEF_ENTRY_DIR/selftest.py" "${BASH_SOURCE[0]}"
   exit $?
 fi
-BRIEF_REVIEW_ROOT=$(cd "$BRIEF_ENTRY_DIR/../../../../.." && pwd -P)
+BRIEF_REVIEW_ROOT=${TRURETURING_AGENT_HOST_ROOT:-$(cd "$BRIEF_ENTRY_DIR/../../../../.." && pwd -P)}
 if [ -f "$BRIEF_REVIEW_ROOT/Meta/review-preparation/mise.toml" ]; then
   export SCRIBE_REVIEW_REPOSITORY="$BRIEF_REVIEW_ROOT"
   exec mise -C "$BRIEF_REVIEW_ROOT/Meta/review-preparation" exec http:trureturing-scribe-review-preparation -- \

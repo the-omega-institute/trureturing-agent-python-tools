@@ -1,4 +1,4 @@
-name: Agent Python tests
+name: Agent script tests
 on:
   pull_request:
   push:
@@ -17,4 +17,5 @@ jobs:
         with:
           python-version: '3.14'
       - run: python3 -m compileall -q tools/scripts/agent
+      - run: git ls-files -z 'tools/scripts/agent/*.sh' | xargs -0 -n 1 bash -n
       - run: make test

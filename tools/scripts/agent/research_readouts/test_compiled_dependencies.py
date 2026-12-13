@@ -210,7 +210,7 @@ class DependencyEntryTests(unittest.TestCase):
         # Route the unmodified cache entry to the same built producer used by native tests.
         # Cold-build consent applies only to this private core-only project.
         fixture.env.update(TRURETURING_AGENT_HOST_ROOT=str(fixture.root),
-                           TRURETURING_AGENT_PYTHON_ROOT=str(Path(dependency.__file__).resolve().parents[4]),
+                           TRURETURING_AGENT_SCRIPTS_ROOT=str(Path(dependency.__file__).resolve().parents[4]),
                            STRATALINT_LEAN_PRODUCER_DLL=str(fixture.cli),
                            STRATALINT_ACCEPT_COLD_BUILD="1",
                            PATH=os.pathsep.join([str(Path(fixture.dotnet).parent),

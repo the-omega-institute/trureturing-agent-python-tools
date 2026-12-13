@@ -6,7 +6,7 @@ if [ "${1:-}" = --selftest ]; then
   python3 "$BRIEF_ENTRY_DIR/selftest.py" "${BASH_SOURCE[0]}"
   exit $?
 fi
-BRIEF_STAGE_ROOT=$(cd "$BRIEF_ENTRY_DIR/../../../../.." && pwd -P)
+BRIEF_STAGE_ROOT=${TRURETURING_AGENT_HOST_ROOT:-$(cd "$BRIEF_ENTRY_DIR/../../../../.." && pwd -P)}
 if [ -f "$BRIEF_STAGE_ROOT/Meta/staged-preparation/mise.toml" ]; then
   case "${OP_SCRATCH:-}" in ''|/*) ;; *) export OP_SCRATCH="$PWD/$OP_SCRATCH";; esac
   exec mise -C "$BRIEF_STAGE_ROOT/Meta/staged-preparation" exec http:trureturing-scribe-staged-preparation -- \
@@ -67,7 +67,7 @@ Round 1 seat layout at `HEAD`: architecture codex-cli, quality codex-cli, tests 
 
 Write no other sentence about review rounds anywhere in the body (no plan or promise about later rounds, no "review standing" line); the tally line and the layout line above are the whole standing section.
 
-After `make pr-open`, run `python3 "${{TRURETURING_AGENT_PYTHON_ROOT:-$PWD/build/agent-python-tools}}/tools/scripts/agent/openproblem/standing-check.py" <PR> --round 1` and report its last line; it must be `STANDING_CHECK findings=0` (edit the body and rerun until it is).
+After `make pr-open`, run `python3 "${{TRURETURING_AGENT_SCRIPTS_ROOT:-$PWD/build/agent-scripts}}/tools/scripts/agent/openproblem/standing-check.py" <PR> --round 1` and report its last line; it must be `STANDING_CHECK findings=0` (edit the body and rerun until it is).
 """
         t=t[:i]+blk+t[j:]
 blk=Context().block("compile-cost-block.md").read_text()

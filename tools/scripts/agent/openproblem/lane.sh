@@ -28,8 +28,9 @@ die() { printf 'lane: %s\n' "$*" >&2; exit "${2:-2}"; }
 note() { printf 'lane: %s\n' "$*" >&2; }
 
 HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-REPO="$(git -C "$HERE" rev-parse --show-toplevel)" || die "not inside a git repository"
-DISPATCH="$REPO/tools/scripts/agent/seat/dispatch.sh"
+REPO="${TRURETURING_AGENT_HOST_ROOT:-$(git rev-parse --show-toplevel)}"
+[ -d "$REPO" ] || die "not inside a git repository"
+DISPATCH="$HERE/../seat/dispatch.sh"
 GENREVIEW="$HERE/gen_review.py"
 [ -x "$DISPATCH" ] || [ -f "$DISPATCH" ] || die "seat dispatcher not found at $DISPATCH"
 

@@ -15,7 +15,7 @@ while [ $# -gt 0 ]; do case "$1" in
 # the target before entry, and forward argument boundaries through each restart.
 case "$LANE" in /*) ;; *) LANE="$PWD/$LANE";; esac
 case "$MSG" in /*) ;; *) MSG="$PWD/$MSG";; esac
-PROTOCOL="$(cd "$(dirname "${BASH_SOURCE[0]}")/../worktree" && pwd -P)/worktree_protocol.py"
+PROTOCOL="${TRURETURING_AGENT_HOST_ROOT:-$(git rev-parse --show-toplevel)}/tools/scripts/worktree/worktree_protocol.py"
 if [ -z "${LAND_PARTICIPATION_HELD:-}" ] && [ -z "${LAND_VALIDATION_HELD:-}" ]; then
   if [ -n "$WAITPR" ]; then
     until [ "$(gh api repos/the-omega-institute/trureturing/pulls/$WAITPR --jq '.merged')" = "true" ]; do sleep 30; done

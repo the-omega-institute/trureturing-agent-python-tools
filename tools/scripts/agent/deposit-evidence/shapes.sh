@@ -5,7 +5,7 @@
 set -uo pipefail
 W="${1:?worktree}"; MOD="${2:?module dotted}"
 SP="$(cd "$(dirname "$0")" && pwd)"
-owner="$(cd "$SP/../../../.." && pwd)"
+owner="${TRURETURING_AGENT_HOST_ROOT:-$(cd "$SP/../../../.." && pwd)}"
 if [ -f "$W/Meta/deposit-evidence-table/mise.toml" ]; then owner="$(cd "$W" && pwd)"; fi
 if [ -f "$owner/Meta/deposit-evidence-table/mise.toml" ]; then
   worktree="$(cd "$W" && pwd)" || { echo "(内核判形不可用:边提取失败,本表退化为仅事件字段)"; exit 0; }
@@ -18,7 +18,7 @@ WORK="${WORK:-${TMPDIR:-/tmp}/deposit-evidence}"; mkdir -p "$WORK"
 OUT="$WORK/edges-$(echo "$MOD" | tr '.' '_').json"
 extract_edges() {
   local owner worktree
-  owner="$(cd "$SP/../../../.." && pwd)" || return
+  owner="${TRURETURING_AGENT_HOST_ROOT:-$(cd "$SP/../../../.." && pwd)}" || return
   if [ -f "$W/Meta/deposit-proof-edges/mise.toml" ]; then owner="$W"; fi
   if [ -f "$owner/Meta/deposit-proof-edges/mise.toml" ]; then
     worktree="$(cd "$W" && pwd)" || return

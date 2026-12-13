@@ -29,7 +29,8 @@ for tool in curl git python3; do
 done
 
 HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-REPO="$(git -C "$HERE" rev-parse --show-toplevel)" || die "not inside a git repository"
+REPO="${TRURETURING_AGENT_HOST_ROOT:-$(git rev-parse --show-toplevel)}"
+[ -d "$REPO" ] || die "not inside a git repository"
 SCANNER="$HERE/oeis-conjecture-scan.py"
 DEGRADED=0
 note_unavailable() { DEGRADED=1; printf -- '- **UNAVAILABLE** — %s\n' "$1"; }

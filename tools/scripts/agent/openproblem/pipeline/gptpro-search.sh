@@ -13,12 +13,12 @@ case "$track" in quick|deep) ;; *) op_fail 13 INVALID_INPUT 'TRACK must be quick
 selection=${OP_SEARCH_SELECTION:-$OP_SCRATCH/briefs/search-selection-block.md}
 exclusions=${OP_SEARCH_EXCLUSIONS:-$OP_SCRATCH/briefs/search-exclusions-compact.md}
 op_file "$selection"; op_file "$exclusions"
-op_file "$OP_REPO/tools/scripts/agent/openproblem/render-search-brief.sh"
-op_file "$OP_REPO/tools/scripts/agent/nyx/nyx.py"
+op_file "$OP_SCRIPTS/tools/scripts/agent/openproblem/render-search-brief.sh"
+op_file "$OP_SCRIPTS/tools/scripts/agent/nyx/nyx.py"
 B=$OP_SCRATCH/briefs/gptpro-search-$ID.md
 O=$OP_SCRATCH/results/gptpro-search-$ID.out
 G=$OP_SCRATCH/logs/gptpro-search-$ID
-bash "$OP_REPO/tools/scripts/agent/openproblem/render-search-brief.sh" "nyxid-oracle:${OP_NAME_PREFIX}gptpro-search-$ID" "$B" "$track" "$window" || exit $?
+bash "$OP_SCRIPTS/tools/scripts/agent/openproblem/render-search-brief.sh" "nyxid-oracle:${OP_NAME_PREFIX}gptpro-search-$ID" "$B" "$track" "$window" || exit $?
 if [ -f "$OP_REPO/Meta/search-sections/mise.toml" ]; then
   mise -C "$OP_REPO/Meta/search-sections" exec http:trureturing-scribe-search-sections -- \
     trureturing-scribe search-sections "$selection" "$exclusions" >> "$B" || op_fail 16 IO_ERROR brief

@@ -26,7 +26,7 @@
 set -Eeuo pipefail
 
 VERSION=7
-PROTOCOL="$(cd "$(dirname "${BASH_SOURCE[0]}")/../worktree" && pwd -P)/worktree_protocol.py"
+PROTOCOL="${TRURETURING_AGENT_HOST_ROOT:-$(git rev-parse --show-toplevel)}/tools/scripts/worktree/worktree_protocol.py"
 # GitHub discovery/transport retries and merge-request retries.
 RETRY_ATTEMPTS=30 RETRY_INTERVAL=15
 original_arguments=("$@")

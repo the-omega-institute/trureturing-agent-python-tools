@@ -74,7 +74,7 @@ __main() {
   if [ "${1:-}" = "--dirs" ]; then
     shift
     [ $# -gt 0 ] || { echo "usage: header-check.sh --dirs <dir>..." >&2; return 2; }
-    _selfdir=$(cd "$(dirname "$0")" && pwd); _owner=$(cd "$_selfdir/../../.." 2>/dev/null && pwd)/tools/StrataLint.Engine/Rules/RepositoryRules.Structure.cs
+    _selfdir=$(cd "$(dirname "$0")" && pwd); _owner="${TRURETURING_AGENT_HOST_ROOT:-$(cd "$_selfdir/../../.." 2>/dev/null && pwd)}"/tools/StrataLint.Engine/Rules/RepositoryRules.Structure.cs
     dirlimit=$(grep -oE 'DirectoryFileLimit[[:space:]]*=[[:space:]]*[0-9]+' "$_owner" 2>/dev/null \
                | grep -oE '[0-9]+' | head -1)
     case "$dirlimit" in
@@ -136,7 +136,7 @@ __main() {
   [ $# -gt 0 ] || { echo "usage: header-check.sh <lean-file>..." >&2; return 2; }
   local _selfdir _owner artifactlimit
   _selfdir=$(cd "$(dirname "$0")" && pwd)
-  _owner=$(cd "$_selfdir/../../.." 2>/dev/null && pwd)/tools/StrataLint.Engine/Rules/RepositoryRules.Structure.cs
+  _owner="${TRURETURING_AGENT_HOST_ROOT:-$(cd "$_selfdir/../../.." 2>/dev/null && pwd)}"/tools/StrataLint.Engine/Rules/RepositoryRules.Structure.cs
   if ! artifactlimit=$(/usr/bin/python3 - "$_owner" 2>/dev/null <<'PYEOF'
 import re
 import sys
@@ -238,7 +238,7 @@ PYEOF
     #   同一症状第二次即修根因:存规则,不存实例值。
     #   判据仍是 **Count > limit**(即 limit 个文件合法,limit+1 才红)。
     #   读不到即 fail closed —— 一个默默猜容量上限的助手比一个停下来的更坏。
-    _selfdir=$(cd "$(dirname "$0")" && pwd); _owner=$(cd "$_selfdir/../../.." 2>/dev/null && pwd)/tools/StrataLint.Engine/Rules/RepositoryRules.Structure.cs
+    _selfdir=$(cd "$(dirname "$0")" && pwd); _owner="${TRURETURING_AGENT_HOST_ROOT:-$(cd "$_selfdir/../../.." 2>/dev/null && pwd)}"/tools/StrataLint.Engine/Rules/RepositoryRules.Structure.cs
     dirlimit=$(grep -oE 'DirectoryFileLimit[[:space:]]*=[[:space:]]*[0-9]+' "$_owner" 2>/dev/null \
                | grep -oE '[0-9]+' | head -1)
     case "$dirlimit" in
