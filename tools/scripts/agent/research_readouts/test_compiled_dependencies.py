@@ -135,7 +135,7 @@ class DependencyTests(unittest.TestCase):
     def test_cli_missing_artifacts_is_json_from_another_working_directory(self):
         script = Path(dependency.__file__).resolve()
         query = request()
-        root = script.parents[4]
+        root = dependency.ROOT
         query["revision"] = subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
         query["domain"]["modules"] = ["Missing.DependencyReadoutFixture"]
@@ -145,7 +145,7 @@ class DependencyTests(unittest.TestCase):
                   "sys.path.insert(0, sys.argv[1]); import compiled_dependencies as d; "
                   "d.ROOT=Path(sys.argv[2]); sys.argv=['compiled_dependencies.py','--no-build']; "
                   "raise SystemExit(d.main())")
-        with tempfile.TemporaryDirectory(prefix="dependency protocol ", dir=script.parent) as sandbox:
+        with tempfile.TemporaryDirectory(prefix="dependency protocol ", dir=root / "build" if (root / "build").is_dir() else root) as sandbox:
             result = subprocess.run([sys.executable, "-B", "-c", driver,
                                      str(script.parent), sandbox],
                                     input=json.dumps(query), text=True, capture_output=True,
@@ -192,7 +192,6 @@ class DependencyEntryTests(unittest.TestCase):
             fixture.setUp()
         self.addCleanup(fixture.cleanup_fixture)
         for name in ["tools/Makefile",
-                     "tools/scripts/agent/research_readouts/compiled_dependencies.py",
                      "tools/lean-inspector/DependencyReadoutMain.lean",
                      "tools/lean-inspector/LeanInformationAudit/DependencyReadout.lean",
                      "tools/lean-inspector/LeanInformationAudit/Registry/Repository.lean",
@@ -210,7 +209,9 @@ class DependencyEntryTests(unittest.TestCase):
         config.write_text(source)
         # Route the unmodified cache entry to the same built producer used by native tests.
         # Cold-build consent applies only to this private core-only project.
-        fixture.env.update(STRATALINT_LEAN_PRODUCER_DLL=str(fixture.cli),
+        fixture.env.update(TRURETURING_AGENT_HOST_ROOT=str(fixture.root),
+                           TRURETURING_AGENT_SCRIPTS_ROOT=str(Path(dependency.__file__).resolve().parents[4]),
+                           STRATALINT_LEAN_PRODUCER_DLL=str(fixture.cli),
                            STRATALINT_ACCEPT_COLD_BUILD="1",
                            PATH=os.pathsep.join([str(Path(fixture.dotnet).parent),
                                                str(Path(fixture.lake).parent), os.environ["PATH"]]))

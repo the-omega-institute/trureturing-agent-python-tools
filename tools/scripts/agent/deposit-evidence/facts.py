@@ -30,7 +30,8 @@ SELFTEST_CASES = [
 
 
 def source_names(source: str, worktree: str | None = None) -> list[str]:
-    checkout = pathlib.Path(__file__).resolve().parents[4]
+    checkout = pathlib.Path(os.environ.get("TRURETURING_AGENT_HOST_ROOT")
+                            or pathlib.Path(__file__).resolve().parents[4]).resolve()
     profile = pathlib.Path("Meta/deposit-evidence-table/mise.toml")
     owner = pathlib.Path(worktree).resolve() if worktree else checkout
     if not (owner / profile).is_file():

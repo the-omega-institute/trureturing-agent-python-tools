@@ -1,0 +1,21 @@
+name: Agent script tests
+on:
+  pull_request:
+  push:
+    branches: [dev]
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: python3 -m compileall -q tools/scripts/agent
+      - run: git ls-files -z 'tools/scripts/agent/*.sh' | xargs -0 -n 1 bash -n
+      - run: make test

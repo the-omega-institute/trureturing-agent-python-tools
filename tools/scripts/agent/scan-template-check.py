@@ -10,7 +10,8 @@ import json,sys,collections
 import os
 from pathlib import Path
 
-profile = Path(__file__).resolve().parents[3] / "Meta" / "scan-template"
+host = Path(os.environ.get("TRURETURING_AGENT_HOST_ROOT") or Path(__file__).resolve().parents[3])
+profile = host.resolve() / "Meta" / "scan-template"
 if (profile / "mise.toml").is_file():
     os.execvp("mise", ["mise", "-C", str(profile), "exec", "http:trureturing-scan-template", "--",
                        "/usr/bin/env", "-C", os.getcwd(), "trureturing-scan-template", *sys.argv[1:]])

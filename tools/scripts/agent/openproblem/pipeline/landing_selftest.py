@@ -156,7 +156,8 @@ def fixture(root, case):
     shutil.copytree(TOOLS, target, ignore=shutil.ignore_patterns('__pycache__'))
     worktree = target.parents[1] / 'worktree'
     worktree.mkdir()
-    shutil.copy2(TOOLS.parents[1] / 'worktree/lean_cache_release_io.py', worktree)
+    host = Path(os.environ.get("TRURETURING_AGENT_HOST_ROOT") or TOOLS.parents[3])
+    shutil.copy2(host / 'tools/scripts/worktree/lean_cache_release_io.py', worktree)
     # Inject a clock into the copied module; production time and subprocess waits stay untouched.
     warm = target/'pipeline/main_warm.py'
     warm.rename(warm.with_name('main_warm_impl.py'))
@@ -166,6 +167,7 @@ def fixture(root, case):
                     'scope["main"].__globals__["time"]=types.SimpleNamespace(monotonic=lambda: next(ticks))\n'
                     'sys.exit(scope["entry"](scope["main"]))\n')
     env = {k: v for k, v in os.environ.items() if not k.startswith(('OP_', 'BRIEF_', 'CHAIN_', 'LAND_'))}
+    env["TRURETURING_AGENT_HOST_ROOT"] = str(root / "repo")
     env.update(LAND_FIXTURE=str(root), LAND_CASE=case, OP_SCRATCH=str(root/'scratch'),
                OP_STATE=str(root/'state'), SSHX_HOME=str(root/'sshx'), OP_NAME_PREFIX='fixture-',
                OP_MERGE_ROUNDS='2', OP_RUN_ROUNDS='2', OP_LATER_ROUNDS='2', OP_POLL_SECONDS='0',
