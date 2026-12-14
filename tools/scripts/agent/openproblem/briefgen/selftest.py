@@ -301,6 +301,11 @@ def collect(root, before):
             for spelling in sorted({str(root),str(root.resolve())},key=len,reverse=True):
                 value=value.replace(spelling,'<FIXTURE>')
             value=value.replace(str(TOOLS.parents[3]),'<REPOSITORY>')
+            if path.suffix == ".md":
+                for retired in ("tools/scripts/local-harness-gate.sh", "make -C tools dotnet",
+                                "tools/StrataLint.", "tools/tests/StrataLint.",
+                                "tools/scripts/agent/inflight_mods.sh"):
+                    assert retired not in value, (path.relative_to(root), retired)
             output[str(path.relative_to(root))]=hashlib.sha256(value.encode()).hexdigest()
     return output
 
