@@ -48,3 +48,11 @@ TRURETURING_AGENT_HOST_ROOT="$host" check 7 BASE_CHECK_FOREIGN_CLONE
 template=$(<"$agent/templates/mirror-check-template.md")
 [[ $template == *'test -s Meta/direct-lean-slot/mise.toml && mise -C Meta/direct-lean-slot '* ]]
 [[ $template != *lean-exclusive.sh* ]]
+header='test -s Meta/research-header-check/mise.toml && MISE_ACTIVATE_AGGRESSIVE=1 mise --quiet -C Meta/research-header-check exec http:trureturing-admission -- /usr/bin/env -C "$PWD" trureturing-admission header-check'
+for file in README.md templates/{impl-base-brief,mirror-check-template,review-template}.md briefgen/{continuation_head,rework_brief}.py; do
+  source_text=$(<"$agent/$file")
+  [[ $source_text == *"$header "* && $source_text != *header-check.sh* ]] || {
+    echo "Expected host header check in $file" >&2
+    exit 1
+  }
+done
