@@ -26,8 +26,8 @@ uname() { if [[ $1 == -s ]]; then echo Linux; else echo x86_64; fi; }
 python3() {
   case "$*" in
     *" make gate BASE=base") echo gate >> "$root/order" ;;
-    *" checkpoint "*" --message-file $msg") echo checkpoint >> "$root/order" ;;
-    *" publish "*" --branch feature/demo --commit $head_sha") echo publish >> "$root/order" ;;
+    *" checkpoint --message-file $msg") echo checkpoint >> "$root/order" ;;
+    *" publish --branch feature/demo --commit $head_sha") echo publish >> "$root/order" ;;
     *) printf 'Unexpected protocol call %s\n' "$*" >&2; exit 72 ;;
   esac
 }

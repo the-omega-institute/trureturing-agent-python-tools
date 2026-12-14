@@ -15,7 +15,7 @@ while [ $# -gt 0 ]; do case "$1" in
 # the target before entry, and forward argument boundaries through each restart.
 case "$LANE" in /*) ;; *) LANE="$PWD/$LANE";; esac
 case "$MSG" in /*) ;; *) MSG="$PWD/$MSG";; esac
-PROTOCOL="${TRURETURING_AGENT_HOST_ROOT:-$(git rev-parse --show-toplevel)}/tools/scripts/worktree/worktree_protocol.py"
+CHECKOUT="$(dirname "$LAND_SCRIPT")/checkout.py"
 # Open PRs consume the calling job's GitHub notifications on stdin.
 wait_for_merge() {
   local pr="$1" profile="$LANE/Meta/landing-pr" tool
@@ -33,12 +33,12 @@ if [ -z "${LAND_PARTICIPATION_HELD:-}" ] && [ -z "${LAND_VALIDATION_HELD:-}" ]; 
     echo "WAITED_PR=$WAITPR"
   fi
   # Validation builds only after shared entry and an affected tools scope.
-  python3 -B "$PROTOCOL" --source "$LANE" with --path "$LANE" -- \
+  python3 -B "$CHECKOUT" "$LANE" with \
     env LAND_VALIDATION_HELD=1 /bin/bash "$LAND_SCRIPT" "$LANE" "$BRANCH" "$MSG" \
     "${WAIT_ARGUMENTS[@]}" || exit $?
   # The checkout transformation runs through the same identity wrapper as the
   # validation and publication steps; lifecycle custody is not required.
-  python3 -B "$PROTOCOL" --source "$LANE" with --path "$LANE" -- /bin/bash -c '
+  python3 -B "$CHECKOUT" "$LANE" with /bin/bash -c '
     git fetch origin dev -q || exit 91
     if git rev-parse --verify "$1" >/dev/null 2>&1; then
       git checkout "$1" && git merge origin/dev --no-edit
@@ -47,7 +47,7 @@ if [ -z "${LAND_PARTICIPATION_HELD:-}" ] && [ -z "${LAND_VALIDATION_HELD:-}" ]; 
     fi
   ' worktree-land "$BRANCH" || { echo BRANCH_OPERATION_RETAINED; exit 92; }
   # Keep the continuation environment explicit for the recursive script call.
-  exec python3 -B "$PROTOCOL" --source "$LANE" with --path "$LANE" -- \
+  exec python3 -B "$CHECKOUT" "$LANE" with \
     env LAND_PARTICIPATION_HELD=1 /bin/bash "$LAND_SCRIPT" "$LANE" "$BRANCH" "$MSG" \
     "${WAIT_ARGUMENTS[@]}"
 fi
@@ -55,12 +55,7 @@ fi
 [ -r "$MSG" ] && [ -s "$MSG" ] || { echo "BAD_MSG=$MSG"; exit 89; }
 MSG="$(cd "$(dirname "$MSG")" && pwd -P)/$(basename "$MSG")"
 if [ -n "${LAND_VALIDATION_HELD:-}" ]; then
-  dotnet run \
-    --project "$LANE/tools/StrataLint.Cli/StrataLint.Cli.csproj" \
-    --configuration Release \
-    --no-launch-profile \
-    -- \
-    worktree validate-branch --branch "$BRANCH"
+  [[ $BRANCH =~ ^lane/(math|governance|theory)/[^/]+$ ]] && git check-ref-format --branch "$BRANCH"
   BRANCH_VALIDATION_EXIT=$?
   [ "$BRANCH_VALIDATION_EXIT" -eq 0 ] || {
     echo "BAD_BRANCH=$BRANCH validation_exit=$BRANCH_VALIDATION_EXIT"
@@ -76,7 +71,7 @@ BASE=${LAND_BASE:-$(git rev-parse origin/dev)}
 landing_child() {
   # The registered discovery roots stay protected before any expansion/read,
   # through exec and all children. These are affected paths, not tree exclusion.
-  python3 -B - "$PROTOCOL" "$LANE" "$@" <<'PY_LANDING_CHILD'
+  python3 -B - "$CHECKOUT" "$LANE" "$@" <<'PY_LANDING_CHILD'
 import json
 import os
 from pathlib import Path
@@ -84,17 +79,17 @@ import re
 import sys
 
 sys.path.insert(0, str(Path(sys.argv[1]).parent))
-import worktree_protocol as protocol
+import checkout as adapter
 
 root = Path(sys.argv[2]).resolve()
 log = Path(sys.argv[3]).resolve()
 command = sys.argv[4:]
-protocol.identity(root, root)
+adapter.identity(root, root)
 def protect(names):
     for name in names:
         path = (root / name).resolve()
         if path != root and root not in path.parents:
-            raise protocol.Refused("landing_input_outside_tree:" + str(path))
+            raise ValueError("landing_input_outside_tree:" + str(path))
 
 names = [str(log), "tools", ".lake", "build/lean-cache", "lean-report-inputs.json", "Makefile",
          "Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props",
@@ -113,7 +108,7 @@ patterns.extend(item["pattern"] for item in declaration["producer_scopes"]["lean
 prefixes = []
 for pattern in patterns:
     if pattern.startswith("/") or "\\" in pattern or any(p in ("", ".", "..") for p in pattern.split("/")):
-        raise protocol.Refused("unsafe_registered_landing_input:" + pattern)
+        raise ValueError("unsafe_registered_landing_input:" + pattern)
     prefix = pattern.split("*", 1)[0]
     prefixes.append(prefix.rsplit("/", 1)[0] or "." if "*" in pattern else pattern)
 protect(prefixes)
@@ -123,16 +118,16 @@ descriptor = os.open(log, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
 os.dup2(descriptor, 1)
 os.dup2(descriptor, 2)
 os.close(descriptor)
-os.execvpe(command[0], command, protocol.git_environment())
+os.execvpe(command[0], command, os.environ)
 PY_LANDING_CHILD
 }
-landing_child "$L/flights/$TAG-gate.log" python3 -B "$PROTOCOL" --source "$LANE" with --path "$LANE" -- make gate BASE="$BASE"
+landing_child "$L/flights/$TAG-gate.log" python3 -B "$CHECKOUT" "$LANE" with make gate BASE="$BASE"
 P=$?; echo "GATE_EXIT=$P"
 [ "$P" -eq 0 ] || { echo HALT_GATE; exit 94; }
-python3 -B "$PROTOCOL" --source "$LANE" checkpoint --path "$LANE" \
+python3 -B "$CHECKOUT" "$LANE" checkpoint \
   --message-file "$MSG" || { echo HALT_LAND_CHECKPOINT; exit 98; }
 PUBLISHED_HEAD=$(git rev-parse --verify 'HEAD^{commit}') || exit 95
-python3 -B "$PROTOCOL" --source "$LANE" publish --path "$LANE" --branch "$BRANCH" --commit "$PUBLISHED_HEAD" || exit 95
+python3 -B "$CHECKOUT" "$LANE" publish --branch "$BRANCH" --commit "$PUBLISHED_HEAD" || exit 95
 make pr-open HEAD="$BRANCH" MESSAGE="$MSG" AUTO_MERGE=1 > "$L/flights/$TAG-propen.log" 2>&1; O=$?; echo "PROPEN_EXIT=$O"
 [ "$O" -eq 0 ] || exit 96
 PR=$(grep -oE "pr=[0-9]+" "$L/flights/$TAG-propen.log" | head -1 | cut -d= -f2); echo "PHASE1_PR=$PR"

@@ -35,7 +35,6 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCAN = os.path.join(HERE, "oeis-conjecture-scan.py")
-REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 A_NUMBER = re.compile(r"\bA\d{6}\b")
 
 
@@ -45,15 +44,18 @@ def repo_known():
     Read from the working tree rather than a pinned revision: the caller wants to know what is
     taken *now*, and a stale answer here costs a wasted preregistration.
     """
-    known = set()
-    for rel in ("Problems", "tools/scripts/agent/openproblem/SCREENED-OUT.md", "D5", "Library"):
-        path = os.path.join(REPO, rel)
+    root = os.environ.get("TRURETURING_AGENT_HOST_ROOT") or subprocess.check_output(
+        ["git", "rev-parse", "--show-toplevel"], text=True).rstrip("\n")
+    with open(os.path.join(HERE, "SCREENED-OUT.md"), encoding="utf-8") as screened:
+        known = set(A_NUMBER.findall(screened.read()))
+    for rel in ("Problems", "D5", "Library"):
+        path = os.path.join(root, rel)
         if not os.path.exists(path):
             continue
         try:
             out = subprocess.run(
                 ["git", "grep", "-h", "-o", "-E", r"A[0-9]{6}", "--", rel],
-                cwd=REPO, capture_output=True, text=True, timeout=120)
+                cwd=root, capture_output=True, text=True, timeout=120)
         except (OSError, subprocess.SubprocessError):
             continue
         known.update(A_NUMBER.findall(out.stdout))

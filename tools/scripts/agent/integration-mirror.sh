@@ -26,7 +26,7 @@
 set -Eeuo pipefail
 
 VERSION=7
-PROTOCOL="${TRURETURING_AGENT_HOST_ROOT:-$(git rev-parse --show-toplevel)}/tools/scripts/worktree/worktree_protocol.py"
+CHECKOUT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/checkout.py"
 # GitHub discovery/transport retries and merge-request retries.
 RETRY_ATTEMPTS=30 RETRY_INTERVAL=15
 original_arguments=("$@")
@@ -39,7 +39,9 @@ log() { printf '%s merge=%s head=%s base=%s %s\n' "$(date -u +%FT%TZ)" "${merge:
 die() { log "ERROR $2" >&2; exit "$1"; }
 remove_worktree() {
   if [[ -n "$worktree" ]]; then
-    python3 -B "$PROTOCOL" --source "$root" remove --path "$worktree" || return 1
+    [[ -n "${confirmed_mirror:-}" ]] || return 1
+    python3 -B "$CHECKOUT" "$root" remove "$worktree" "$confirmed_mirror" || return 1
+    confirmed_mirror=''
     worktree=''
   fi
 }
@@ -148,9 +150,8 @@ watch_checks() {
   done
 }
 validate_head() {
-  run validate-mirror python3 -B "$PROTOCOL" --source "$root" validate-mirror \
-    --commit "$head" --base "$integration_tip" --merge "$merge" \
-    --message "mirror: #$original_pr $original_subject" \
+  run validate-mirror python3 -B "$CHECKOUT" "$root" validate \
+    "$head" "$integration_tip" "$merge" "mirror: #$original_pr $original_subject" \
     || die 69 "existing mirror head violates the producer contract"
   base=$(jq -er '.base' <<<"$output") || die 69 "missing validated mirror base"
 }
@@ -193,7 +194,7 @@ if [[ -e "$state" ]]; then
 fi
 if (( dry_run == 0 )); then
   if [[ -z "${MIRROR_OPERATION_HELD:-}" ]]; then
-    exec python3 -B "$PROTOCOL" --source "$root" with --path "$root" -- \
+    exec python3 -B "$CHECKOUT" "$root" with \
       env MIRROR_OPERATION_HELD=1 \
       /bin/bash "${BASH_SOURCE[0]}" "${original_arguments[@]}"
   fi
@@ -357,9 +358,8 @@ while read -r merge original_pr; do
         head=$(git rev-parse "refs/heads/$branch")
         if [[ "$head" != "$base" ]]; then validate_head; fi
       fi
-      if ! run worktree python3 -B "$PROTOCOL" --source "$root" prepare-mirror \
-        --path "$worktree" --branch "$branch" --base "$base" --merge "$merge" \
-        --message "mirror: #$original_pr $original_subject"; then
+      if ! run worktree python3 -B "$CHECKOUT" "$root" prepare \
+        "$worktree" "$branch" "$base" "$merge" "mirror: #$original_pr $original_subject"; then
         conflicts=$(git -C "$worktree" diff --name-only --diff-filter=U -z 2>/dev/null | jq -Rsc 'split("\u0000") | map(select(length > 0))') || conflicts='[]'
         if [[ "$conflicts" != '[]' ]]; then
           record conflict '' "$conflicts"
@@ -369,6 +369,7 @@ while read -r merge original_pr; do
       fi
       head=$(jq -er '.commit' <<<"$output") || die 69 "missing confirmed mirror commit"
       validate_head
+      confirmed_mirror=$head
       remove_worktree || die 69 "cannot remove mirror worktree"
     fi
     run original gh pr view "$original_pr" --repo "$repo" --json title,url || die 69 "cannot read original PR"
