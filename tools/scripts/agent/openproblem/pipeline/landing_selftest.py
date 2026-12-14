@@ -154,10 +154,6 @@ def fixture(root, case):
         (root / directory).mkdir()
     target = root / 'repo/tools/scripts/agent/openproblem'
     shutil.copytree(TOOLS, target, ignore=shutil.ignore_patterns('__pycache__'))
-    worktree = target.parents[1] / 'worktree'
-    worktree.mkdir()
-    host = Path(os.environ.get("TRURETURING_AGENT_HOST_ROOT") or TOOLS.parents[3])
-    shutil.copy2(host / 'tools/scripts/worktree/lean_cache_release_io.py', worktree)
     # Inject a clock into the copied module; production time and subprocess waits stay untouched.
     warm = target/'pipeline/main_warm.py'
     warm.rename(warm.with_name('main_warm_impl.py'))

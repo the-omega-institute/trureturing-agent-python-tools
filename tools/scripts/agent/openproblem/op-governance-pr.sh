@@ -5,7 +5,7 @@
 set -uo pipefail
 WT="${1:?worktree}"; BR="${2:?branch}"; CMSG="${3:?commit message file}"; PMSG="${4:?pr message file}"; AUTO="${5:-0}"
 cd "$WT" || { echo "GOV_FAIL no-worktree"; exit 3; }
-eval "$(sed -n '/^export PATH=/p' tools/scripts/local-harness-gate.sh)"
+# Use the caller's Git and the host's registered pr-open target.
 [ "$(git branch --show-current)" = "$BR" ] || { echo "GOV_FAIL wrong-branch $(git branch --show-current)"; exit 3; }
 [ -n "$(git status --porcelain)" ] || { echo "GOV_FAIL nothing-to-commit"; exit 3; }
 git add -A && git commit -q -F "$CMSG" || { echo "GOV_FAIL commit"; exit 3; }

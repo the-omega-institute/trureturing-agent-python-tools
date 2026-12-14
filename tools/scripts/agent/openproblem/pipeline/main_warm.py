@@ -14,9 +14,8 @@ import tempfile
 from landing import Landing
 from common import entry, fail, main_lean_lock, main_warm_stamp, sha, uint
 
-from common import REPO
-sys.path.insert(0, str(REPO / 'tools/scripts/worktree'))
-from lean_cache_release_io import PRODUCTION_PREFIX
+# Supported production tags are part of the public cache release format.
+PRODUCTION_PREFIX = {False: 'lean-cache-v2-', True: 'lean-cache-v3-', 'volumes': 'lean-cache-v4-'}
 
 
 @contextmanager
