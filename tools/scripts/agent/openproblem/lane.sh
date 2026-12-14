@@ -71,37 +71,6 @@ next_attempt() {
   printf '%d' $(( n + 1 ))
 }
 
-verdict_of() {  # flight -> "attempt-N verdict" of the latest attempt carrying a result.json
-  local dir; dir="$(runs_root)/$1"
-  local best="" d
-  for d in "$dir"/attempt-*; do
-    [ -f "$d/result.json" ] && best="$d"
-  done
-  [ -n "$best" ] || { printf 'none -\n'; return 0; }
-  local v
-  v="$(python3 - "$best/result.json" <<'PY'
-import json,sys
-try:
-    c=json.load(open(sys.argv[1])).get('conclusion',{})
-    # Seats do not all report the same field, and the implementation seat is not even consistent with
-    # itself across lanes: review seats use "verdict", probes add "mathematical_verdict", and completed
-    # implementation seats have been observed reporting "status" (A030101) and "outcome" (A126347).
-    # Reading only "verdict" prints "?" for a seat that in fact succeeded, which reads as a failure, so
-    # the fallback covers every field observed so far and the raw keys are shown when none matches -
-    # an unknown shape must look unknown rather than look like a verdict.
-    for k in ('verdict','mathematical_verdict','status','outcome','result'):
-        v=c.get(k)
-        if isinstance(v,str) and v:
-            print(v if len(v)<=40 else v[:37]+'...'); break
-    else:
-        print('?(' + ','.join(sorted(c)[:4]) + ')')
-except Exception as exc:
-    print('UNREADABLE')
-PY
-)"
-  printf '%s %s\n' "$(basename "$best")" "$v"
-}
-
 dispatch_seat() {  # flight stage brief worktree
   local flight="$1" stage="$2" brief="$3" wt="$4"
   [ -f "$brief" ] || die "brief not found: $brief"
@@ -152,37 +121,17 @@ case "$cmd" in
   verdicts)
     lane="${1:-}"; [ -n "$lane" ] || die "usage: lane.sh verdicts LANE"
 
-    if [ -f "$REPO/Meta/research-seat-attempt/mise.toml" ]; then
-      exec mise --quiet -C "$REPO/Meta/research-seat-attempt" exec http:trureturing-seat-attempt -- \
-        trureturing-seat-attempt --lane-verdicts "$lane"
-    fi
-    for f in "$LANE_FLIGHT_PREFIX-probe-$lane" "$LANE_FLIGHT_PREFIX-b-$lane" \
-             "$LANE_FLIGHT_PREFIX-rev-$lane-arch" "$LANE_FLIGHT_PREFIX-rev-$lane-qual" \
-             "$LANE_FLIGHT_PREFIX-rev-$lane-tests"; do
-      printf '%-44s %s\n' "${f#$LANE_FLIGHT_PREFIX-}" "$(verdict_of "$f")"
-    done
+    profile="$REPO/Meta/research-seat-attempt"
+    [ -s "$profile/mise.toml" ] || die "missing $profile/mise.toml"
+    exec mise --quiet -C "$profile" exec http:trureturing-seat-attempt -- \
+      trureturing-seat-attempt --lane-verdicts "$lane"
     ;;
   status)
     lane="${1:-}"; [ -n "$lane" ] || die "usage: lane.sh status LANE"
-    if [ -f "$REPO/Meta/research-deposit/mise.toml" ]; then
-      exec mise --quiet -C "$REPO/Meta/research-deposit" exec http:trureturing-research-deposit -- \
-        /usr/bin/env -C "$PWD" trureturing-research-deposit --lane-status "$REPO" "$lane"
-    fi
-    wt="$(lane_worktree "$lane")"; br="$(lane_branch "$lane")"
-    printf 'lane           %s\nbranch         %s\nworktree       %s\n' "$lane" "$br" "$wt"
-    if [ -d "$wt" ]; then
-      printf 'head           %s\nclean          %s\n' \
-        "$(git -C "$wt" rev-parse HEAD 2>/dev/null)" \
-        "$([ -z "$(git -C "$wt" status --porcelain 2>/dev/null)" ] && echo yes || echo no)"
-    else
-      printf 'head           (no worktree)\n'
-    fi
-    printf 'remote         %s\n' "$(git -C "$REPO" ls-remote origin "$br" 2>/dev/null | cut -f1)"
-    if command -v gh >/dev/null 2>&1; then
-      gh pr list --head "$br" --json number,isDraft,state,statusCheckRollup \
-        --jq '.[] | "pr             #\(.number) draft=\(.isDraft) \(.state)\nchecks         [\([.statusCheckRollup[]? | (.conclusion // .state)] | join(","))]"' 2>/dev/null \
-        || printf 'pr             (gh query unavailable)\n'
-    fi
+    profile="$REPO/Meta/research-deposit"
+    [ -s "$profile/mise.toml" ] || die "missing $profile/mise.toml"
+    exec mise --quiet -C "$profile" exec http:trureturing-research-deposit -- \
+      /usr/bin/env -C "$PWD" trureturing-research-deposit --lane-status "$REPO" "$lane"
     ;;
   ""|-h|--help|help)
     sed -n '2,32p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'

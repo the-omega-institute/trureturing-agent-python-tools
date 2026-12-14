@@ -54,7 +54,8 @@ if [ -f "$OP_SCRATCH/preset/$NAME" ]; then
   exit 0
 fi
 op_file "$OP_SCRATCH/briefs/process-safety-block.md"
-op_file "$OP_SCRIPTS/tools/scripts/agent/seat/dispatch.sh"
+dispatcher="$OP_SCRIPTS/tools/scripts/agent/seat/dispatch.sh"
+op_file "$dispatcher"
 # Resolve the SDK from PATH without depending on shell startup files.
 if [ -z "${DOTNET_ROOT:-}" ] && command -v dotnet >/dev/null 2>&1; then
   DOTNET_ROOT=$(python3 -c 'import os,shutil;print(os.path.dirname(os.path.realpath(shutil.which("dotnet"))))'); export DOTNET_ROOT
@@ -102,7 +103,7 @@ for attempt in 1 2 3 4 5 6; do
   fi
   # Dispatch remains the sole runner launcher. This parent joins its child.
   dispatch_log=$OP_SCRATCH/logs/dispatch-$F.log
-  (cd "$OP_REPO" && bash tools/scripts/agent/seat/dispatch.sh "$F" 1 "$BRIEF2" "$WT" "$STAGE" "$STAG" "$cap") > "$dispatch_log" 2>&1 &
+  (cd "$OP_REPO" && bash "$dispatcher" "$F" 1 "$BRIEF2" "$WT" "$STAGE" "$STAG" "$cap") > "$dispatch_log" 2>&1 &
   child=$!
   child_running() { case " $(jobs -rp | tr '\n' ' ') " in *" $child "*) return 0;; *) return 1;; esac; }
   while child_running; do
