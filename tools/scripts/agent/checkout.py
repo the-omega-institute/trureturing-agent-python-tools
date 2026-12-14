@@ -1,4 +1,4 @@
-"""Agent adapters for host-pinned Chrono commands and native Git mirrors."""
+"""Agent publication and mirror operations on host-managed Chrono worktrees."""
 import json
 import os
 from pathlib import Path
@@ -19,10 +19,16 @@ def git(root, *args):
 
 
 def chrono(root, *args):
-    profile = root / "Meta/research-worktree"
+    mirror = args[0] in ("checkout-detached", "remove-exact")
+    profile = root / ("Meta/agent-mirror-worktree" if mirror else "Meta/research-worktree")
     require((profile / "mise.toml").is_file(), f"Missing worktree profile {profile}")
     return ["mise", "--quiet", "-C", str(profile), "exec", "http:chrono-worktree",
             "--", "chrono-worktree", *args]
+
+
+def mirror_checkout(root, operation, *args):
+    result = subprocess.run(chrono(root, operation, *args), capture_output=True, text=True)
+    require(result.returncode == 0, result.stderr.strip() or f"Chrono {operation} failed")
 
 
 def identity(root, path):
@@ -64,17 +70,27 @@ def validate(root, head, base, merge, message):
 
 def prepare(root, path, branch, base, merge, message):
     require(not os.path.lexists(path), "Mirror destination exists")
+    path = path.parent.resolve(strict=True) / path.name
     ref = "refs/heads/" + branch
     git(root, "check-ref-format", "--branch", branch)
     endpoint, = git(root, "remote", "get-url", "--push", "--all", "origin").splitlines()
     base, merge = commit(root, base), commit(root, merge)
     present = git(root, "branch", "--list", "--format=%(refname)", branch)
-    if present:
-        require(present == ref, "Unexpected mirror branch")
-        git(root, "worktree", "add", "--", path, branch)
-    else:
-        git(root, "worktree", "add", "-b", branch, "--", path, base)
+    require(not present or present == ref, "Unexpected mirror branch")
+    tip = commit(root, ref) if present else base
+    # Chrono creates detached checkouts only from the primary checkout.
+    primary = git(root, "worktree", "list", "--porcelain", "-z").split("\0", 1)[0]
+    require(primary.startswith("worktree "), "Missing primary checkout")
+    main = Path(primary.removeprefix("worktree "))
+    mirror_checkout(root, "checkout-detached", "--host-root", main, "--commit", tip, "--path", path)
     identity(root, path)
+    require(commit(path, "HEAD") == tip, "Mirror base changed")
+    if present:
+        git(path, "switch", "--no-guess", "--", branch)
+    else:
+        git(path, "switch", "--no-track", "-c", branch, tip)
+    require(commit(path, "HEAD") == tip and git(path, "symbolic-ref", "HEAD") == ref,
+            "Mirror branch changed")
     if commit(path, "HEAD") == base:
         parents = git(path, "show", "-s", "--format=%P", merge).split()
         mainline = ["--mainline", "1"] if len(parents) > 1 else []
@@ -116,7 +132,8 @@ def main(root, operation, *args):
         path = Path(args[0])
         identity(root, path)
         require(commit(path, "HEAD") == args[1], "Mirror changed after publication")
-        git(root, "worktree", "remove", "--", path)
+        mirror_checkout(root, "remove-exact", "--host-root", root, "--path", path.resolve(strict=True),
+                        "--expected-head", args[1])
     else:
         raise ValueError(f"Unknown checkout operation {operation}")
 
